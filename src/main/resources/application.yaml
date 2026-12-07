@@ -4,8 +4,20 @@ spring:
   config:
     import: optional:file:.env[.properties]
 
+  docker:
+    compose:
+      lifecycle-management: start-only
+
+  flyway:
+    validate-migration-naming: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
 app:
   jwt:
     secret: ${JWT_SECRET}
     access-token-ttl: 15m
     refresh-token-ttl: 7d
+    

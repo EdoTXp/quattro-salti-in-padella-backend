@@ -1,0 +1,64 @@
+name: CI
+
+# Runs the whole test suite on every pull request to main and on every push to main.
+# Do NOT add `paths:` filters here: if this workflow is a required status check,
+# a skipped run leaves the check "pending" forever and blocks the merge.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: this workflow only needs to read the repository.
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the previous run. Runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Keep in sync with <java.version> in pom.xml.
+  JAVA_VERSION: "27"
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      # Never start the development docker-compose from CI.
+      # Integration tests get their own PostgreSQL through Testcontainers.
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+      # Dummy value used only by CI (>= 32 chars). The real secret never goes in the repository.
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      # `verify` compiles, runs unit tests (Surefire) and integration tests (Failsafe, when added).
+      # Modules are packages of a single Maven module, so one command covers auth, menu, order...
+      - name: Build and run all tests
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+          retention-days: 7
+          if-no-files-found: ignore

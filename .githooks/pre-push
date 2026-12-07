@@ -1,0 +1,6 @@
+#!/bin/sh
+echo "Running tests before push..."
+./mvnw --batch-mode --no-transfer-progress -q verify || {
+  echo "Tests failed: push aborted."
+  exit 1
+}

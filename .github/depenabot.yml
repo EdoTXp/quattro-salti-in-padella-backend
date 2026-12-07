@@ -1,0 +1,15 @@
+version: 2
+
+updates:
+  # Keeps the actions used in .github/workflows up to date (checkout, setup-java, ...).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Keeps Spring Boot and the other Maven dependencies up to date.
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

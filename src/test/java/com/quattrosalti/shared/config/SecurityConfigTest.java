@@ -1,6 +1,7 @@
 package com.quattrosalti.shared.config;
 
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,7 +35,8 @@ public class SecurityConfigTest {
         return hierarchy.getReachableGrantedAuthorities(
                 List.of(new SimpleGrantedAuthority("ROLE_" + role)))
                 .stream()
-                .map(authority -> authority.getAuthority())
+                .map(a -> a.getAuthority())
+                .filter(Objects::nonNull)
                 .toList();
     }
 

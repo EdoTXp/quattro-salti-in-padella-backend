@@ -37,7 +37,7 @@ class JwtConfigTest {
 
         private List<String> roleAuthorities(Jwt jwt) {
                 return converter.convert(jwt).getAuthorities().stream()
-                                .map(authority -> authority.getAuthority())
+                                .map(a -> a.getAuthority())
                                 .filter(Objects::nonNull)
                                 .filter(authority -> authority.startsWith("ROLE_"))
                                 .toList();

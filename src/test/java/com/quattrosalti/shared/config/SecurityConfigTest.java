@@ -21,7 +21,6 @@ public class SecurityConfigTest {
             "MANAGER,COOK",
             "CHEF,COOK" })
     void shouldReachLowerRole(String from, String to) {
-
         assertThat(reachable(from)).contains("ROLE_" + to);
     }
 

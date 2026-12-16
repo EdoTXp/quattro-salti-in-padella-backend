@@ -65,7 +65,8 @@ public class UserRepositoryTest {
 
                 assertThatThrownBy(() -> userRepository
                                 .saveAndFlush(duplicate))
-                                .isInstanceOf(DataIntegrityViolationException.class);
+                                .isInstanceOf(DataIntegrityViolationException.class)
+                                .hasMessageContaining("uq_users_username_active");
         }
 
         @Test

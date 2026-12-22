@@ -1,6 +1,7 @@
 package com.quattrosalti.shared.dto;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -10,6 +11,7 @@ public record ApiResponse<T>(
         boolean success,
         T data,
         String message,
+        List<ApiFieldError> errors,
         Instant timestamp) {
 
     public static <T> ApiResponse<T> ok(T data) {
@@ -17,14 +19,28 @@ public record ApiResponse<T>(
                 true,
                 Objects.requireNonNull(data),
                 null,
+                null,
                 Instant.now());
     }
 
-    public static <T> ApiResponse<T> error(String message) {
+    public static ApiResponse<Void> error(String message) {
         return new ApiResponse<>(
                 false,
                 null,
                 message,
+                null,
+                Instant.now());
+    }
+
+    public static ApiResponse<Void> validationError(
+            String message,
+            List<ApiFieldError> errors) {
+
+        return new ApiResponse<Void>(
+                false,
+                null,
+                message,
+                List.copyOf(errors),
                 Instant.now());
     }
 

@@ -8,6 +8,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
 import com.quattrosalti.shared.dto.ApiResponse;
+import com.quattrosalti.shared.exception.ApiErrorMessages;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +34,9 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
 
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), ApiResponse.error("Access denied"));
+        objectMapper.writeValue(
+                response.getOutputStream(),
+                ApiResponse.error(ApiErrorMessages.ACCESS_DENIED));
     }
 
 }

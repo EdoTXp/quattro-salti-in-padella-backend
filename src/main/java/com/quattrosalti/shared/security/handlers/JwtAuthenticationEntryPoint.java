@@ -8,6 +8,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 
 import com.quattrosalti.shared.dto.ApiResponse;
+import com.quattrosalti.shared.exception.ApiErrorMessages;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +34,9 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), ApiResponse.error("Authentication required"));
+        objectMapper.writeValue(
+                response.getOutputStream(),
+                ApiResponse.error(ApiErrorMessages.AUTHENTICATION_REQUIRED));
 
     }
 
